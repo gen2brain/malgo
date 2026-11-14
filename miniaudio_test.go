@@ -1,8 +1,10 @@
 package malgo_test
 
 import (
+	"encoding/binary"
 	"fmt"
 	"io/ioutil"
+	"math"
 	"testing"
 	"time"
 	"unsafe"
@@ -215,4 +217,61 @@ func TestDeviceID(t *testing.T) {
 		t.Fatal(err)
 	}
 	device.Uninit()
+}
+
+func TestDataConverter(t *testing.T) {
+	config := malgo.DefaultDataConverterConfig(malgo.FormatS16, malgo.FormatF32, 2, 1, 48000, 48000)
+	conv, err := malgo.InitDataConverter(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conv.Uninit()
+
+	in := make([]byte, 100*malgo.FrameSizeInBytes(malgo.FormatS16, 2))
+	for i := 0; i < len(in); i += 2 {
+		binary.LittleEndian.PutUint16(in[i:], 16384)
+	}
+	out := make([]byte, 100*malgo.FrameSizeInBytes(malgo.FormatF32, 1))
+
+	read, written, err := conv.ProcessFrames(in, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if read != 100 || written != 100 {
+		t.Fatalf("read %d, written %d, want 100, 100", read, written)
+	}
+	for i := 0; i < len(out); i += 4 {
+		if v := math.Float32frombits(binary.LittleEndian.Uint32(out[i:])); v != 0.5 {
+			t.Fatalf("frame %d is %v, want 0.5", i/4, v)
+		}
+	}
+
+	config = malgo.DefaultDataConverterConfig(malgo.FormatS16, malgo.FormatS16, 1, 1, 48000, 44100)
+	resampler, err := malgo.InitDataConverter(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resampler.Uninit()
+
+	expected, err := resampler.ExpectedOutputFrameCount(4800)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if expected < 4400 || expected > 4420 {
+		t.Fatalf("expected output %d frames, want about 4410", expected)
+	}
+
+	in = make([]byte, 4800*2)
+	out = make([]byte, 8000*2)
+	read, written, err = resampler.ProcessFrames(in, out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if read != 4800 || written < 4400 || written > 4420 {
+		t.Fatalf("read %d, written %d, want 4800, about 4410", read, written)
+	}
+
+	if _, err := malgo.InitDataConverter(malgo.DataConverterConfig{}); err == nil {
+		t.Fatal("init with an empty config")
+	}
 }

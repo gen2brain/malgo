@@ -181,3 +181,24 @@ const (
 	AAudioAllowCapturePolicyBySystem
 	AAudioAllowCapturePolicyByNone
 )
+
+// DitherMode type.
+type DitherMode uint32
+
+// DitherMode enumeration.
+const (
+	DitherModeNone DitherMode = iota
+	DitherModeRectangle
+	DitherModeTriangle
+)
+
+// ChannelMixMode type.
+type ChannelMixMode uint32
+
+// ChannelMixMode enumeration.
+const (
+	ChannelMixModeRectangular ChannelMixMode = iota
+	ChannelMixModeSimple
+	ChannelMixModeCustomWeights
+	ChannelMixModeDefault = ChannelMixModeRectangular
+)

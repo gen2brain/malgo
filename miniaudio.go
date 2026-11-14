@@ -28,6 +28,12 @@ func SampleSizeInBytes(format FormatType) int {
 	return int(ret)
 }
 
+// FrameSizeInBytes retrieves the size of a frame in bytes for the given format and channel count.
+func FrameSizeInBytes(format FormatType, channels uint32) int {
+	ret := C.ma_get_bytes_per_frame(C.ma_format(format), C.ma_uint32(channels))
+	return int(ret)
+}
+
 const (
 	rawDeviceInfoSize = C.sizeof_ma_device_info
 )
