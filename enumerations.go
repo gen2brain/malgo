@@ -18,6 +18,7 @@ const (
 	BackendAaudio
 	BackendOpensl
 	BackendWebaudio
+	BackendCustom
 	BackendNull
 )
 
