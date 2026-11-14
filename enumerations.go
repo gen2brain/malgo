@@ -86,7 +86,10 @@ type ResampleAlgorithm uint32
 // ResampleAlgorithm enumeration.
 const (
 	ResampleAlgorithmLinear ResampleAlgorithm = 0
-	ResampleAlgorithmSpeex  ResampleAlgorithm = 1
+	ResampleAlgorithmCustom ResampleAlgorithm = 1
+
+	// Deprecated: Speex was removed from miniaudio, use ResampleAlgorithmCustom.
+	ResampleAlgorithmSpeex = ResampleAlgorithmCustom
 )
 
 // IOSSessionCategory type.

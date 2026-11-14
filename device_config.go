@@ -231,11 +231,6 @@ type ResampleLinearConfig struct {
 	LpfOrder uint32
 }
 
-// ResampleSpeexConfig type.
-type ResampleSpeexConfig struct {
-	Quality int
-}
-
 // AAudioDeviceConfig type.
 type AAudioDeviceConfig struct {
 	Usage                          AAudioUsage
