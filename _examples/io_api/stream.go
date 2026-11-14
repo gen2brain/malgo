@@ -7,12 +7,16 @@ import (
 )
 
 func stream(ctx context.Context, abortChan chan error, deviceConfig malgo.DeviceConfig, deviceCallbacks malgo.DeviceCallbacks) error {
-	ctx, err := malgo.InitContext(nil, malgo.ContextConfig{}, nil)
+	mctx, err := malgo.InitContext(nil, malgo.ContextConfig{}, nil)
 	if err != nil {
 		return err
 	}
+	defer func() {
+		_ = mctx.Uninit()
+		mctx.Free()
+	}()
 
-	device, err := malgo.InitDevice(ctx.Context, deviceConfig, deviceCallbacks)
+	device, err := malgo.InitDevice(mctx.Context, deviceConfig, deviceCallbacks)
 	if err != nil {
 		return err
 	}
