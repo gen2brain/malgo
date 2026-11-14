@@ -5,6 +5,7 @@ import (
 	"io/ioutil"
 	"testing"
 	"time"
+	"unsafe"
 
 	"github.com/gen2brain/malgo"
 )
@@ -183,4 +184,35 @@ func TestErrors(t *testing.T) {
 	}
 
 	dev.Uninit()
+}
+
+func TestDeviceID(t *testing.T) {
+	ctx, err := malgo.InitContext([]malgo.Backend{malgo.BackendNull}, malgo.ContextConfig{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = ctx.Uninit()
+		ctx.Free()
+	}()
+
+	infos, err := ctx.Devices(malgo.Playback)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(infos) == 0 {
+		t.Fatal("no null playback device")
+	}
+
+	config := malgo.DefaultDeviceConfig(malgo.Playback)
+	config.Playback.Format = malgo.FormatS16
+	config.Playback.Channels = 2
+	config.SampleRate = 44100
+	config.Playback.DeviceID = unsafe.Pointer(&infos[0].ID)
+
+	device, err := malgo.InitDevice(ctx.Context, config, malgo.DeviceCallbacks{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	device.Uninit()
 }
