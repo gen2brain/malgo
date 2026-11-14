@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/ioutil"
 	"math"
+	"strings"
 	"testing"
 	"time"
 	"unsafe"
@@ -273,5 +274,44 @@ func TestDataConverter(t *testing.T) {
 
 	if _, err := malgo.InitDataConverter(malgo.DataConverterConfig{}); err == nil {
 		t.Fatal("init with an empty config")
+	}
+}
+
+func TestParseDeviceID(t *testing.T) {
+	ctx, err := malgo.InitContext([]malgo.Backend{malgo.BackendNull}, malgo.ContextConfig{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		_ = ctx.Uninit()
+		ctx.Free()
+	}()
+
+	infos, err := ctx.Devices(malgo.Playback)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, info := range infos {
+		id, err := malgo.ParseDeviceID(info.ID.String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if id != info.ID {
+			t.Fatalf("parsed %v, want %v", id, info.ID)
+		}
+	}
+
+	id, err := malgo.ParseDeviceID("0102ff")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id[0] != 1 || id[1] != 2 || id[2] != 0xff || id[3] != 0 {
+		t.Fatalf("parsed %v", id[:4])
+	}
+
+	for _, s := range []string{"zz", "123", strings.Repeat("00", len(malgo.DeviceID{})+1)} {
+		if _, err := malgo.ParseDeviceID(s); err == nil {
+			t.Fatalf("parsed invalid id %q", s)
+		}
 	}
 }
