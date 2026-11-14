@@ -59,7 +59,7 @@ func main() {
 	}
 
 	ctx, err := malgo.InitContext(nil, malgo.ContextConfig{}, func(message string) {
-		fmt.Printf("LOG <%v>\n", message)
+		fmt.Printf("LOG <%v>\n", strings.TrimSpace(message))
 	})
 	if err != nil {
 		fmt.Println(err)
